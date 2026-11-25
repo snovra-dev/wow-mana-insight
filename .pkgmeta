@@ -1,0 +1,10 @@
+package-as: ManaInsight
+
+ignore:
+  - README.md
+  - logo.png
+  - MI_*.png
+  - "*.bmp"
+  - "*.txt"
+  - .github
+  - .gitignore

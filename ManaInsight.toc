@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Mana Insight
+## Notes: Adds per-second, per-mana and per-cast stats for healing and damage spells to tooltips and the spellbook.
+## Notes-frFR: Ajoute les stats par seconde, par mana et par lancer des sorts de soin et de dégâts aux infobulles et au grimoire.
+## Author: snovra
+## Version: 1.1.0
+## Category: Combat
+## X-Curse-Project-ID: 1825155
+## IconTexture: Interface\Icons\Spell_Holy_Heal
+## SavedVariables: ManaInsightDB
+
+ManaInsight.lua
