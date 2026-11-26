@@ -50,10 +50,12 @@ To add a case, copy a spell's tooltip text from `https://www.wowhead.com/forever
 
 ## Releasing
 
+Add the release notes to [CHANGELOG.md](CHANGELOG.md) (CurseForge shows this file as the changelog), then push a version tag. The packager writes the tag into the TOC version.
+
 Pushing a version tag builds the addon with the [BigWigs packager](https://github.com/BigWigsMods/packager) and uploads it to CurseForge:
 
 ```
-git tag v1.1.1
+git tag v1.1.2
 git push --tags
 ```
 

@@ -1,0 +1,18 @@
+# Changelog
+
+## 1.1.2 (unreleased)
+
+- The addon list now shows the Mana Insight logo instead of a generic heal icon.
+- The version shown in the addon list now matches the release.
+- Added offline parser tests built from real WoW Forever tooltips (Heal, Renew) in eight languages.
+
+## 1.1.1 (2026-11-25)
+
+First CurseForge release.
+
+- Healing and damage per cast, per second and per mana in spell tooltips.
+- Compact stats (PC / PS / PM) next to each spellbook entry.
+- Weapon-damage abilities use your actual main-hand, off-hand or dual-wield damage.
+- Finishers count only the maximum combo-point row.
+- English and French spell descriptions are supported.
+- Options panel and `/manainsight` (`/mins`) command to turn each feature on or off.
