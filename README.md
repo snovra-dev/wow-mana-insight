@@ -34,6 +34,20 @@ Nothing is hooked for a disabled feature, so it costs nothing when off.
 
 Please report spells that display wrong numbers, with the spell name and tooltip text.
 
+## Tests
+
+The description parser is tested offline against real WoW Forever tooltips taken from Wowhead
+([tests/fixtures.lua](tests/fixtures.lua)), in every client language. English and French must
+pass; the other languages are reported as "pending" until the parser supports them.
+
+```
+uv run tests/lua.py tests/run.lua
+```
+
+This runs the tests with Lua 5.1 (the WoW version) through [lupa](https://pypi.org/project/lupa/), so no Lua install is needed. With Lua 5.1 installed, `lua tests/run.lua` works too. The tests run on every push, and a release is not uploaded if they fail.
+
+To add a case, copy a spell's tooltip text from `https://www.wowhead.com/forever/<lang>/spell=<id>` (`fr`, `es`, `de`, `pt`, `ru`, `ko`, `cn`; no prefix for English) into a new fixture with its cast time, mana cost and the values the tooltip should show.
+
 ## Releasing
 
 Pushing a version tag builds the addon with the [BigWigs packager](https://github.com/BigWigsMods/packager) and uploads it to CurseForge:

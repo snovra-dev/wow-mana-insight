@@ -10,7 +10,7 @@
 --
 -- Four options (infobulles / grimoire, soins / dégâts): /manainsight, or the AddOns options panel.
 
-local addonName = ...
+local addonName, ns = ...
 
 local L = {
 	title = "Mana Insight",
@@ -498,6 +498,13 @@ end
 
 local function FormatRatio(ratio)
 	return string.format(ratio < 1 and "x%.2f" or "x%.1f", ratio)
+end
+
+-- Exposed on the addon's private table for the offline tests (tests/run.lua).
+if type(ns) == "table" then
+	ns.ParseDescription = ParseDescription
+	ns.ComputeStats = ComputeStats
+	ns.FormatRatio = FormatRatio
 end
 
 ---------------------------------------------------------------------------------------------------

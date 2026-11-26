@@ -1,0 +1,45 @@
+-- Spell descriptions from Wowhead's WoW Forever database, one per client locale.
+-- Values are what the in-game tooltip shows (Forever tooltips are already accurate).
+--
+-- expect: per kind ("heal" / "damage"), the values as the tooltip formats them:
+--   perCast "%.0f", perSecond "%.1f", ratio FormatRatio ("x1.8"). A kind left out must not appear.
+-- castTime is in milliseconds (0 = instant), mana is the mana cost.
+
+return {
+	{
+		name = "Heal (Rank 1) - single direct heal",
+		spellID = 2054,
+		url = "https://www.wowhead.com/forever/spell=2054/heal",
+		castTime = 3000,
+		mana = 155,
+		expect = { heal = { perCast = "280", perSecond = "93.3", ratio = "x1.8" } },
+		locales = {
+			enUS = "Heal your target for 260 to 300.",
+			frFR = "Soigne la cible de 260 à 300 points de vie.",
+			esES = "Cura tu objetivo en 260 al 300 p.",
+			deDE = "Euer Ziel um 260 bis 300 Punkt(e) heilen.",
+			ptBR = "Cura 260 para 300 pontos de vida do seu alvo.",
+			ruRU = "Исцеление цели на 260 в 300 ед.",
+			koKR = "대상의 생명력을 260 에서 300만큼 회복시킵니다.",
+			zhCN = "治疗目标，恢复260至300点生命值。",
+		},
+	},
+	{
+		name = "Renew (Rank 1) - single heal over time",
+		spellID = 139,
+		url = "https://www.wowhead.com/forever/spell=139/renew",
+		castTime = 0,
+		mana = 30,
+		expect = { heal = { perCast = "45", perSecond = "3.0", ratio = "x1.5" } },
+		locales = {
+			enUS = "Heals the target of 45 damage over 15 sec.",
+			frFR = "Rend 45 points de vie à la cible en 15 sec.",
+			esES = "Cura el objetivo en 45 p. de daño durante 15 s.",
+			deDE = "Heilt das Ziel 15 Sek. lang um 45 Schadenspunkt(e).",
+			ptBR = "Cura 45 pontos de vida do alvo ao longo de 15 s.",
+			ruRU = "Излечение цели на 45 ед. в течение 15 сек.",
+			koKR = "15초에 걸쳐 대상의 생명력을 총 45만큼 회복시킵니다.",
+			zhCN = "治疗目标，在15秒内恢复总计45点生命值。",
+		},
+	},
+}
