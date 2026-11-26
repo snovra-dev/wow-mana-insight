@@ -11,7 +11,18 @@ jobs:
     env:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
     steps:
+      # The packager silently skips the CurseForge upload when CF_API_KEY is
+      # empty, so fail loudly here instead of producing a "successful" no-op.
+      - name: Check CurseForge API key
+        run: |
+          if [ -z "$CF_API_KEY" ]; then
+            echo "::error::CF_API_KEY secret is not set (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the packager needs the full history and tags
       - uses: BigWigsMods/packager@v2
+        with:
+          # zip name, e.g. ManaInsight-v1.1.1.zip (tag already carries the "v")
+          args: -n "{package-name}-{project-version}"
