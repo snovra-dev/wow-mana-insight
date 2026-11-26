@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.2 (unreleased)
+## 1.1.2 (2026-11-26)
 
 - The addon list now shows the Mana Insight logo instead of a generic heal icon.
 - The version shown in the addon list now matches the release.
