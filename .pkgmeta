@@ -3,7 +3,10 @@ package-as: ManaInsight
 ignore:
   - README.md
   - logo.png
-  - MI_*.png
+  # store screenshots only; media/MI_logo.png must ship (it's the TOC IconTexture)
+  - media/MI_spellbook1.png
+  - media/MI_tooltip1.png
+  - media/MI_tooltip2.png
   - "*.bmp"
   - "*.txt"
   - .github

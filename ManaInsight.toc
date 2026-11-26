@@ -6,7 +6,7 @@
 ## Version: 1.1.0
 ## Category: Combat
 ## X-Curse-Project-ID: 1825155
-## IconTexture: Interface\Icons\Spell_Holy_Heal
+## IconTexture: Interface\AddOns\ManaInsight\media\MI_logo
 ## SavedVariables: ManaInsightDB
 
 ManaInsight.lua
