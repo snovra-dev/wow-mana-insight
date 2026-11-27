@@ -7,7 +7,7 @@
 
 return {
 	{
-		name = "Heal (Rank 1) - single direct heal",
+		name = "Heal (Rank 1) - single target direct heal",
 		spellID = 2054,
 		url = "https://www.wowhead.com/forever/spell=2054/heal",
 		castTime = 3000,
@@ -25,7 +25,7 @@ return {
 		},
 	},
 	{
-		name = "Renew (Rank 1) - single heal over time",
+		name = "Renew (Rank 1) - single target heal over time",
 		spellID = 139,
 		url = "https://www.wowhead.com/forever/spell=139/renew",
 		castTime = 0,
