@@ -48,6 +48,17 @@ This runs the tests with Lua 5.1 (the WoW version) through [lupa](https://pypi.o
 
 To add a case, copy a spell's tooltip text from `https://www.wowhead.com/forever/<lang>/spell=<id>` (`fr`, `es`, `de`, `pt`, `ru`, `ko`, `cn`; no prefix for English) into a new fixture with its cast time, mana cost and the values the tooltip should show.
 
+## Icons
+
+Both icons are drawn by code (it needs the Windows Impact font):
+
+```
+uv run tools/make_logo.py
+```
+
+- `media/MI_logo.png`: the CurseForge project icon (512x512).
+- `media/MI_logo.tga`: the in-game icon (64x64), with bigger letters and arrow so it stays readable. Its sizes are the `GAME` style in the script.
+
 ## Releasing
 
 Add the release notes to [CHANGELOG.md](CHANGELOG.md) (CurseForge shows this file as the changelog), then push a version tag. The packager writes the tag into the TOC version.

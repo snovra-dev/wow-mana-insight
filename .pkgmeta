@@ -7,8 +7,12 @@ manual-changelog:
 ignore:
   - README.md
   - tests
+  - tools
   - logo.png
-  # store screenshots only; media/MI_logo.png must ship (it's the TOC IconTexture)
+  # Only media/MI_logo.tga ships (it's the TOC IconTexture). The PNG is the CurseForge icon
+  # (both come from tools/make_logo.py); shipping it next to the TGA would leave the client to
+  # pick one for the extension-less path.
+  - media/MI_logo.png
   - media/MI_spellbook1.png
   - media/MI_tooltip1.png
   - media/MI_tooltip2.png
