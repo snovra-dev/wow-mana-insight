@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.3 (unreleased)
+## 1.1.3 (2026-11-27)
 
 - The addon list icon now ships as a TGA, the texture format every WoW client can read.
 - The addon list icon is easier to read at its small size: taller, more spaced letters, a bigger arrow and a thicker border.
