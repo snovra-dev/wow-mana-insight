@@ -121,7 +121,9 @@ local HEAL = {
 }
 local DAMAGE = { "damage", "d\195\169g\195\162t" }
 local HEALTH_AFTER = { "health", "points de vie" }
-local OTHER = { "absorb", "mana", "rage", "energy", "\195\169nergie" }
+-- A damage absorb (Power Word: Shield, Shadow Ward...) counts as healing: it saves that much health.
+local ABSORB = { "absorb" } -- also matches the French "absorbe"
+local OTHER = { "mana", "rage", "energy", "\195\169nergie" }
 local RESOURCE_AFTER = { "mana", "rage", "energy", "\195\169nergie", "armor", "armure" }
 local MODIFIER = { "increas", "augment", "reduc", "r\195\169dui", "bonus" }
 local RESURRECT = { "resurrect", "to life", "\195\160 la vie", "la vie un", "ressuscit" }
@@ -207,20 +209,24 @@ local function Tokenize(text, lower)
 	return tokens
 end
 
--- What an amount is: "heal", "damage", or nil (resource, absorb, modifier...).
+-- What an amount is: "heal" (absorbs included), "damage", or nil (resource, modifier...).
 -- `before` is the text since the previous amount, `after` the text right behind this one.
 local function Classify(before, after, previousKind)
 	if FindAny(before, MODIFIER) or FindAny(after, RESOURCE_AFTER) then return nil end
 	if FindAny(after, HEALTH_AFTER) then return "heal" end
 
 	local heal, damage, other = LastMatch(before, HEAL), LastMatch(before, DAMAGE), LastMatch(before, OTHER)
-	local nearest = math.max(heal, damage, other)
+	local absorb = LastMatch(before, ABSORB)
+	local nearest = math.max(heal, damage, other, absorb)
 	if nearest > 0 then
+		-- "absorbing 48 damage": the absorb verb is nearer than any damage word before the amount.
+		if nearest == absorb then return "heal" end
 		if nearest == damage then return "damage" end
 		if nearest == heal then return "heal" end
 		return nil
 	end
 	if FindAny(after, DAMAGE) then return "damage" end
+	if FindAny(after, ABSORB) then return "heal" end
 	if FindAny(after, OTHER) then return nil end
 	if FindAny(after, HEAL) then return "heal" end
 	return previousKind -- "... and another 98 over 21 sec"

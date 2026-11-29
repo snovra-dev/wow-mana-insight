@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 (unreleased)
+
+- Damage absorbs (Power Word: Shield, Shadow Ward...) now count as healing: per cast and per mana are shown for them.
+- Added parser tests for Power Word: Shield and Shadow Ward in eight languages.
+
 ## 1.1.3 (2026-11-27)
 
 - The addon list icon now ships as a TGA, the texture format every WoW client can read.
