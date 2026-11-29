@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.4 (unreleased)
+## 1.1.4 (2026-11-29)
 
 - Damage absorbs (Power Word: Shield, Shadow Ward...) now count as healing: per cast and per mana are shown for them.
 - Added parser tests for Power Word: Shield and Shadow Ward in eight languages.
