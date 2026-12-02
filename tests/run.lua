@@ -93,6 +93,37 @@ for _, fixture in ipairs(fixtures) do
 	end
 end
 
+-- Slash command (not tied to a locale).
+print("Slash command")
+local function Expect(name, condition)
+	if condition then
+		passed = passed + 1
+		print("  ok      " .. name)
+	else
+		failed = failed + 1
+		print("  FAIL    " .. name)
+	end
+end
+
+local realPrint, printed = print, {}
+print = function(text) printed[#printed + 1] = tostring(text) end
+ManaInsightDB = {}
+ns.SlashCommand("healtooltip off")
+local afterOff = ManaInsightDB.healTooltip
+ns.SlashCommand("HealTooltip")
+local afterToggle = ManaInsightDB.healTooltip
+ns.SlashCommand("damagebook non")
+local afterFrench = ManaInsightDB.damageBook
+local before = #printed
+ns.SlashCommand("nonsense")
+local helpLines = #printed - before
+print = realPrint
+
+Expect("/mins healtooltip off", afterOff == false)
+Expect("/mins HealTooltip toggles back on", afterToggle == true)
+Expect("/mins damagebook non", afterFrench == false)
+Expect("unknown command prints the help", helpLines > 0)
+
 print(string.format("\n%d passed, %d failed, %d pending (unsupported locales)", passed, failed, pending))
 for locale in pairs(newlyPassing) do
 	print("ok* = " .. locale .. " passes here although it is not in SUPPORTED")

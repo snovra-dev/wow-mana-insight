@@ -26,6 +26,10 @@ Type `/manainsight` (or `/mins`) or open the AddOns options panel to turn on or 
 
 Nothing is hooked for a disabled feature, so it costs nothing when off.
 
+Each option can also be set from chat: `/mins <option> [on|off]`, where the option is
+`healtooltip`, `healbook`, `damagetooltip` or `damagebook`. Without `on` or `off` the option is
+toggled. `/mins help` lists the commands and the current state.
+
 ## Notes
 
 - The game has no API for heal or damage amounts, so values are read from the spell description text. Figures are estimates, and unusual wordings may not be recognised.

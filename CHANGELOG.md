@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+
+- Options can be set from chat: `/mins healtooltip`, `/mins damagebook off`... (`/mins help` lists them).
 ## 1.1.4 (2026-11-29)
 
 - Damage absorbs (Power Word: Shield, Shadow Ward...) now count as healing: per cast and per mana are shown for them.

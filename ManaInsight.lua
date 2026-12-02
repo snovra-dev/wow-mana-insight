@@ -9,6 +9,7 @@
 -- text. The parser understands the English and French wordings.
 --
 -- Four options (infobulles / grimoire, soins / dégâts): /manainsight, or the AddOns options panel.
+-- /manainsight <option> [on|off] toggles one from chat.
 
 local addonName, ns = ...
 
@@ -24,7 +25,11 @@ local L = {
 	healBook = "Healing stats in the spellbook",
 	damageTooltip = "Extended damage tooltips",
 	damageBook = "Damage stats in the spellbook",
-	usage = "/manainsight opens the options. Current state:",
+	help = {
+		"/mins: options panel",
+		"/mins <option> [on|off]: turns an option on or off",
+	},
+	state = "Current state:",
 }
 if GetLocale and GetLocale() == "frFR" then
 	L.healPerSecond = "Soins/s"
@@ -37,7 +42,11 @@ if GetLocale and GetLocale() == "frFR" then
 	L.healBook = "Stats de soins dans le grimoire"
 	L.damageTooltip = "Infobulles de d\195\169g\195\162ts \195\169tendues"
 	L.damageBook = "Stats de d\195\169g\195\162ts dans le grimoire"
-	L.usage = "/manainsight ouvre les options. \195\137tat actuel :"
+	L.help = {
+		"/mins : panneau d'options",
+		"/mins <option> [on|off] : active ou d\195\169sactive une option",
+	}
+	L.state = "\195\137tat actuel :"
 end
 
 local MANA = (Enum and Enum.PowerType and Enum.PowerType.Mana) or 0
@@ -776,15 +785,56 @@ local function OpenOptions()
 	return false
 end
 
+---------------------------------------------------------------------------------------------------
+-- Slash command
+---------------------------------------------------------------------------------------------------
+
+local OPTION_BY_NAME = {} -- "healtooltip" -> "healTooltip"
+for _, key in ipairs(OPTION_ORDER) do OPTION_BY_NAME[key:lower()] = key end
+local ON_WORDS = { on = true, ["1"] = true, ["true"] = true, oui = true }
+local OFF_WORDS = { off = true, ["0"] = true, ["false"] = true, non = true }
+
+local function PrintOption(key)
+	print(string.format("  %s (%s): %s", L[key], key:lower(), Opt(key) and "ON" or "OFF"))
+end
+
+local function PrintHelp()
+	print("|cff66ff99" .. L.title .. "|r")
+	for _, line in ipairs(L.help) do print("  " .. line) end
+	print(L.state)
+	for _, key in ipairs(OPTION_ORDER) do PrintOption(key) end
+end
+
+local function SlashCommand(msg)
+	local command, value = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)")
+	if command == "" then
+		if not OpenOptions() then PrintHelp() end
+		return
+	end
+
+	local key = OPTION_BY_NAME[command]
+	local enabled
+	if key and value == "" then
+		enabled = not Opt(key)
+	elseif key and ON_WORDS[value] then
+		enabled = true
+	elseif key and OFF_WORDS[value] then
+		enabled = false
+	else
+		PrintHelp()
+		return
+	end
+	SetOpt(key, enabled)
+	if optionsPanel and optionsPanel:IsShown() and checkboxes[key] then checkboxes[key]:SetChecked(enabled) end
+	PrintOption(key)
+end
+
 SLASH_MANAINSIGHT1 = "/manainsight"
 SLASH_MANAINSIGHT2 = "/mins"
-SlashCmdList["MANAINSIGHT"] = function()
-	if OpenOptions() then return end
-	-- No options panel available: report the state in chat and toggle with /manainsight <option>.
-	print("|cff66ff99" .. L.title .. "|r " .. L.usage)
-	for _, key in ipairs(OPTION_ORDER) do
-		print(string.format("  %s: %s", L[key], Opt(key) and "ON" or "OFF"))
-	end
+SlashCmdList["MANAINSIGHT"] = SlashCommand
+
+if type(ns) == "table" then
+	ns.SlashCommand = SlashCommand
 end
 
 ---------------------------------------------------------------------------------------------------
