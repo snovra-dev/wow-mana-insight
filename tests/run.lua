@@ -93,8 +93,8 @@ for _, fixture in ipairs(fixtures) do
 	end
 end
 
--- Slash command (not tied to a locale).
-print("Slash command")
+-- Slash command and report (not tied to a locale).
+print("Slash command and report")
 local function Expect(name, condition)
 	if condition then
 		passed = passed + 1
@@ -117,12 +117,20 @@ local afterFrench = ManaInsightDB.damageBook
 local before = #printed
 ns.SlashCommand("nonsense")
 local helpLines = #printed - before
+ns.SlashCommand("report") -- no spell hovered yet: a hint, no error
 print = realPrint
 
 Expect("/mins healtooltip off", afterOff == false)
 Expect("/mins HealTooltip toggles back on", afterToggle == true)
 Expect("/mins damagebook non", afterFrench == false)
 Expect("unknown command prints the help", helpLines > 0)
+
+current = { description = "Heals a friendly target for 307 to 353.", castTime = 2500, mana = 155 }
+local okReport, report = pcall(ns.BuildReport, 2054, nil)
+Expect("report builds", okReport)
+Expect("report has the description", okReport and report:find("Heals a friendly target", 1, true) ~= nil)
+Expect("report has the shown stats", okReport and report:find("Shown heal: per cast 330, per second 132.0, per mana x2.1", 1, true) ~= nil)
+if okReport and not report:find("Shown heal: per cast 330", 1, true) then print(report) end
 
 print(string.format("\n%d passed, %d failed, %d pending (unsupported locales)", passed, failed, pending))
 for locale in pairs(newlyPassing) do

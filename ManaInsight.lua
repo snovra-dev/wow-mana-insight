@@ -9,7 +9,8 @@
 -- text. The parser understands the English and French wordings.
 --
 -- Four options (infobulles / grimoire, soins / dégâts): /manainsight, or the AddOns options panel.
--- /manainsight <option> [on|off] toggles one from chat.
+-- /manainsight <option> [on|off] toggles one from chat; /manainsight report opens a copyable
+-- report of the last spell shown in a tooltip, for bug reports.
 
 local addonName, ns = ...
 
@@ -28,8 +29,12 @@ local L = {
 	help = {
 		"/mins: options panel",
 		"/mins <option> [on|off]: turns an option on or off",
+		"/mins report: details of the last spell shown in a tooltip, to copy into a bug report",
 	},
 	state = "Current state:",
+	noSpell = "Hover a spell first (a tooltip option must be on).",
+	reportReady = "Report opened: Ctrl+C copies it.",
+	reportTitle = "Mana Insight report",
 }
 if GetLocale and GetLocale() == "frFR" then
 	L.healPerSecond = "Soins/s"
@@ -45,8 +50,12 @@ if GetLocale and GetLocale() == "frFR" then
 	L.help = {
 		"/mins : panneau d'options",
 		"/mins <option> [on|off] : active ou d\195\169sactive une option",
+		"/mins report : d\195\169tails du dernier sort affich\195\169 dans une infobulle, \195\160 copier dans un rapport de bug",
 	}
 	L.state = "\195\137tat actuel :"
+	L.noSpell = "Survolez d'abord un sort (une option d'infobulle doit \195\170tre active)."
+	L.reportReady = "Rapport ouvert : Ctrl+C le copie."
+	L.reportTitle = "Rapport Mana Insight"
 end
 
 local MANA = (Enum and Enum.PowerType and Enum.PowerType.Mana) or 0
@@ -554,9 +563,14 @@ end
 
 -- Inside instances and in combat the client can hand out secret values; any operation on one
 -- raises an error. The tooltip is then simply left untouched.
+local lastSpellID, lastSpellData -- last spell shown in a tooltip, for /manainsight report
+
 local function SafeAddStats(tooltip, spellID, data)
 	if not tooltip or not tooltip.AddDoubleLine then return end
 	if tooltip.IsForbidden and tooltip:IsForbidden() then return end
+	if type(spellID) == "number" and not IsSecret(spellID) then
+		lastSpellID, lastSpellData = spellID, data
+	end
 	local ok, err = pcall(AddStats, tooltip, spellID, data)
 	if not ok then Debug(err) end
 end
@@ -786,6 +800,123 @@ local function OpenOptions()
 end
 
 ---------------------------------------------------------------------------------------------------
+-- Report (/manainsight report): everything needed to turn a wrong number into a test fixture
+---------------------------------------------------------------------------------------------------
+
+local function StripColors(text)
+	return (text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
+end
+
+local function BuildReport(spellID, data)
+	local out = {}
+	local function Add(...) out[#out + 1] = string.format(...) end
+
+	local name, version
+	if C_Spell and C_Spell.GetSpellName then
+		name = C_Spell.GetSpellName(spellID)
+	elseif GetSpellInfo then
+		name = GetSpellInfo(spellID)
+	end
+	local getMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+	if getMetadata then version = getMetadata(addonName, "Version") end
+
+	Add("Mana Insight %s, %s", tostring(version), GetLocale and GetLocale() or "?")
+	Add("Spell: %s (spell=%d)", tostring(name), spellID)
+	Add("Cast time: %.2f s, mana: %d", GetCastSeconds(spellID), GetManaCost(spellID))
+
+	local description = GetDescription(spellID, data)
+	Add("")
+	Add("Description:")
+	Add("%s", description and StripColors(description) or "(none)")
+	Add("")
+
+	if description then
+		local totals = ParseDescription(description)
+		for _, kind in ipairs(KINDS) do
+			local t = totals[kind]
+			Add("Parsed %s: direct %.1f, over time %.1f (%.1f/s)", kind, t.direct, t.hotTotal, t.hotPerSecond)
+		end
+		local weapon = totals.weapon
+		if weapon then
+			local main, off = GetWeaponAverages()
+			Add("Weapon: %.0f%% of %s hand%s, averages main %s, off %s", weapon.mult * 100, weapon.hand,
+				weapon.each and " (each)" or "", tostring(main), tostring(off))
+		end
+	end
+
+	local stats = ComputeStats(spellID, data, { heal = true, damage = true })
+	for _, kind in ipairs(KINDS) do
+		local s = stats and stats[kind]
+		if s then
+			local perSecond = (s.directPerSecond or s.hotPerSecond) and (s.directPerSecond or 0) + (s.hotPerSecond or 0)
+			Add("Shown %s: per cast %s, per second %s, per mana %s", kind,
+				s.perCast and string.format("%.0f", s.perCast) or "-",
+				perSecond and string.format("%.1f", perSecond) or "-",
+				s.ratio and FormatRatio(s.ratio) or "-")
+		end
+	end
+	if not stats then Add("Shown: nothing") end
+	return table.concat(out, "\n")
+end
+
+local REPORT_FRAME_NAME = "ManaInsightReportFrame"
+local reportFrame
+
+-- A movable window with the report in a multi-line edit box, selected so Ctrl+C copies it
+-- (chat text cannot be copied).
+local function ShowReportWindow(text)
+	if not reportFrame then
+		local frame = CreateFrame("Frame", REPORT_FRAME_NAME, UIParent, "BasicFrameTemplateWithInset")
+		frame:SetSize(520, 360)
+		frame:SetPoint("CENTER")
+		frame:SetFrameStrata("DIALOG")
+		frame:SetMovable(true)
+		frame:EnableMouse(true)
+		frame:RegisterForDrag("LeftButton")
+		frame:SetScript("OnDragStart", frame.StartMoving)
+		frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+		if frame.TitleText then frame.TitleText:SetText(L.reportTitle) end
+
+		local scroll = CreateFrame("ScrollFrame", nil, frame, "UIPanelScrollFrameTemplate")
+		scroll:SetPoint("TOPLEFT", 12, -32)
+		scroll:SetPoint("BOTTOMRIGHT", -32, 12)
+
+		local edit = CreateFrame("EditBox", nil, scroll)
+		edit:SetMultiLine(true)
+		edit:SetAutoFocus(false)
+		edit:SetFontObject(ChatFontNormal)
+		edit:SetWidth(470)
+		edit:SetScript("OnEscapePressed", function() frame:Hide() end)
+		scroll:SetScrollChild(edit)
+
+		frame.edit = edit
+		if type(UISpecialFrames) == "table" then table.insert(UISpecialFrames, REPORT_FRAME_NAME) end
+		reportFrame = frame
+	end
+	reportFrame.edit:SetText(text)
+	reportFrame:Show()
+	reportFrame.edit:SetFocus()
+	reportFrame.edit:HighlightText()
+end
+
+local function Report()
+	if not lastSpellID then
+		print("|cff66ff99" .. L.title .. "|r " .. L.noSpell)
+		return
+	end
+	local ok, text = pcall(BuildReport, lastSpellID, lastSpellData)
+	if not ok then
+		print("|cffff6060ManaInsight:|r " .. tostring(text))
+		return
+	end
+	if pcall(ShowReportWindow, text) then
+		print("|cff66ff99" .. L.title .. "|r " .. L.reportReady)
+	else
+		for line in (text .. "\n"):gmatch("(.-)\n") do print(line) end -- no window: chat it is
+	end
+end
+
+---------------------------------------------------------------------------------------------------
 -- Slash command
 ---------------------------------------------------------------------------------------------------
 
@@ -809,6 +940,10 @@ local function SlashCommand(msg)
 	local command, value = (msg or ""):lower():match("^%s*(%S*)%s*(%S*)")
 	if command == "" then
 		if not OpenOptions() then PrintHelp() end
+		return
+	end
+	if command == "report" then
+		Report()
 		return
 	end
 
@@ -835,6 +970,7 @@ SlashCmdList["MANAINSIGHT"] = SlashCommand
 
 if type(ns) == "table" then
 	ns.SlashCommand = SlashCommand
+	ns.BuildReport = BuildReport
 end
 
 ---------------------------------------------------------------------------------------------------

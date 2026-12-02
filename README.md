@@ -36,7 +36,9 @@ toggled. `/mins help` lists the commands and the current state.
 - Weapon damage uses the average swing from your character sheet. Normalized weapon speed and the off-hand penalty are not modelled.
 - Spells that cost energy or rage show per-cast and per-second values only, because the ratio is per mana.
 
-Please report spells that display wrong numbers, with the spell name and tooltip text.
+Please report spells that display wrong numbers: hover the spell, type `/mins report`, and
+paste the report that opens (Ctrl+C copies it). It holds the spell, its description, cast time,
+mana cost, what the parser read and what is shown, which is all a new test fixture needs.
 
 ## Tests
 

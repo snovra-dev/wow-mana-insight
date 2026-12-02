@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Options can be set from chat: `/mins healtooltip`, `/mins damagebook off`... (`/mins help` lists them).
+- `/mins report` opens a copyable report of the last spell shown in a tooltip, to paste into a bug report.
+
 ## 1.1.4 (2026-11-29)
 
 - Damage absorbs (Power Word: Shield, Shadow Ward...) now count as healing: per cast and per mana are shown for them.
