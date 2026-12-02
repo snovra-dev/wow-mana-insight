@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.5 (2026-12-02)
 
 - Options can be set from chat: `/mins healtooltip`, `/mins damagebook off`... (`/mins help` lists them).
 - `/mins report` opens a copyable report of the last spell shown in a tooltip, to paste into a bug report.
