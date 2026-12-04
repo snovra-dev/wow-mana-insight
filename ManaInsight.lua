@@ -491,6 +491,33 @@ local function GetManaCost(spellID)
 	return 0
 end
 
+-- Profession recipes (trainer, profession window) are spells whose description is the crafted
+-- item's text: "Use: Restores 294 health over 21 sec." That is the item's effect, not something
+-- the spell does, so recipes get no stats. Compared without spaces or ASCII case: "Utiliser :".
+local function Squash(text)
+	return (text:gsub("%s", ""):gsub("[A-Z]", function(c) return string.char(c:byte() + 32) end))
+end
+local ITEM_TRIGGERS = {}
+for _, trigger in ipairs({
+	"Use:", "Equip:", "Chance on hit:",
+	"Utiliser :", "\195\137quip\195\169 :", "Chances quand vous touchez :",
+}) do
+	ITEM_TRIGGERS[#ITEM_TRIGGERS + 1] = Squash(trigger)
+end
+for _, name in ipairs({ "ITEM_SPELL_TRIGGER_ONUSE", "ITEM_SPELL_TRIGGER_ONEQUIP", "ITEM_SPELL_TRIGGER_ONPROC" }) do
+	local trigger = _G[name] -- the client's own words, in its language
+	if type(trigger) == "string" and trigger ~= "" then ITEM_TRIGGERS[#ITEM_TRIGGERS + 1] = Squash(trigger) end
+end
+
+local function IsItemText(description)
+	local head = Squash(Normalize(description):sub(1, 60))
+	for i = 1, #ITEM_TRIGGERS do
+		local trigger = ITEM_TRIGGERS[i]
+		if head:sub(1, #trigger) == trigger then return true end
+	end
+	return false
+end
+
 -- `wanted` = { heal = boolean, damage = boolean }.
 -- Returns { heal = stats, damage = stats } (only the wanted kinds the spell has), or nil.
 -- stats = { directPerSecond, hotPerSecond, ratio, perCast }; each is nil when it does not apply.
@@ -499,7 +526,7 @@ local function ComputeStats(spellID, data, wanted)
 	if not (wanted.heal or wanted.damage) then return end
 
 	local description = GetDescription(spellID, data)
-	if not description then return end
+	if not description or IsItemText(description) then return end
 
 	local totals = ParseDescription(description)
 	if totals.weapon and wanted.damage then

@@ -132,9 +132,13 @@ Expect("report has the description", okReport and report:find("Heals a friendly 
 Expect("report has the shown stats", okReport and report:find("Shown heal: per cast 330, per second 132.0, per mana x2.1", 1, true) ~= nil)
 if okReport and not report:find("Shown heal: per cast 330", 1, true) then print(report) end
 
--- Stats after a number are not amounts (Carrion Surprise food text).
-print("Stats")
+-- Profession recipes: the description is the crafted item's text (Cooking: Carrion Surprise, 15863).
+print("Profession recipes")
 local carrion = "Use: Restores 294 health over 21 sec.  Must remain seated while eating. If you spend at least 10 sec eating, you will become well fed and gain 3 Stamina for 15 min. Additionally, experience gained from kills is increased by 5%."
+current = { description = carrion, castTime = 3000, mana = 0 }
+Expect("Use: recipe shows nothing", ns.ComputeStats(15863, nil, { heal = true, damage = true }) == nil)
+current = { description = "|cff00ff00Utiliser :|r Rend 294 points de vie en 21 sec.", castTime = 3000, mana = 0 }
+Expect("Utiliser : recipe shows nothing", ns.ComputeStats(15863, nil, { heal = true, damage = true }) == nil)
 local food = ns.ParseDescription(carrion:gsub("^Use: ", ""))
 Expect("gain 3 Stamina is not healing", food.heal.hotTotal == 294)
 

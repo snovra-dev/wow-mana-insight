@@ -3,6 +3,7 @@
 ## Unreleased
 
 - A number followed by a stat ("gain 3 Stamina") no longer counts as healing or damage.
+- Profession recipes (trainer, profession window) no longer show stats: their text is the crafted item's ("Use: Restores 294 health..."), not something the spell does.
 
 ## 1.1.5 (2026-12-02)
 
