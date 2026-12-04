@@ -142,7 +142,12 @@ local HEALTH_AFTER = { "health", "points de vie" }
 -- A damage absorb (Power Word: Shield, Shadow Ward...) counts as healing: it saves that much health.
 local ABSORB = { "absorb" } -- also matches the French "absorbe"
 local OTHER = { "mana", "rage", "energy", "\195\169nergie" }
-local RESOURCE_AFTER = { "mana", "rage", "energy", "\195\169nergie", "armor", "armure" }
+-- Number followed by a resource or a stat: "gain 3 Stamina", "+10 Intelligence" is not an amount.
+local RESOURCE_AFTER = {
+	"mana", "rage", "energy", "\195\169nergie", "armor", "armure",
+	"stamina", "strength", "agility", "intellect", "spirit", "attack power", "spell power", "resistance",
+	"endurance", "%f[%a]force", "agilit\195\169", "intelligence", "esprit", "puissance", "r\195\169sistance",
+}
 local MODIFIER = { "increas", "augment", "reduc", "r\195\169dui", "bonus" }
 local RESURRECT = { "resurrect", "to life", "\195\160 la vie", "la vie un", "ressuscit" }
 

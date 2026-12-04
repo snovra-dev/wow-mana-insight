@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A number followed by a stat ("gain 3 Stamina") no longer counts as healing or damage.
+
 ## 1.1.5 (2026-12-02)
 
 - Options can be set from chat: `/mins healtooltip`, `/mins damagebook off`... (`/mins help` lists them).

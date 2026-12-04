@@ -132,6 +132,12 @@ Expect("report has the description", okReport and report:find("Heals a friendly 
 Expect("report has the shown stats", okReport and report:find("Shown heal: per cast 330, per second 132.0, per mana x2.1", 1, true) ~= nil)
 if okReport and not report:find("Shown heal: per cast 330", 1, true) then print(report) end
 
+-- Stats after a number are not amounts (Carrion Surprise food text).
+print("Stats")
+local carrion = "Use: Restores 294 health over 21 sec.  Must remain seated while eating. If you spend at least 10 sec eating, you will become well fed and gain 3 Stamina for 15 min. Additionally, experience gained from kills is increased by 5%."
+local food = ns.ParseDescription(carrion:gsub("^Use: ", ""))
+Expect("gain 3 Stamina is not healing", food.heal.hotTotal == 294)
+
 print(string.format("\n%d passed, %d failed, %d pending (unsupported locales)", passed, failed, pending))
 for locale in pairs(newlyPassing) do
 	print("ok* = " .. locale .. " passes here although it is not in SUPPORTED")
