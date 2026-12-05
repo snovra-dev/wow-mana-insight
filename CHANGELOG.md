@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.7 (2026-12-05)
 
 - Instant spells now show a per-second value: their direct amount is divided by the global cooldown (1.5 sec, 1 sec for energy abilities). A cast shorter than the global cooldown also uses it.
 
