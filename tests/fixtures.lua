@@ -3,7 +3,8 @@
 --
 -- expect: per kind ("heal" / "damage"), the values as the tooltip formats them:
 --   perCast "%.0f", perSecond "%.1f", ratio FormatRatio ("x1.8"). A kind left out must not appear.
--- castTime is in milliseconds (0 = instant), mana is the mana cost.
+-- castTime is in milliseconds (0 = instant), mana is the mana cost. An instant spell's per second
+-- divides by the 1.5 sec global cooldown.
 
 return {
 	{
@@ -48,7 +49,7 @@ return {
 		url = "https://www.wowhead.com/forever/spell=17/power-word-shield",
 		castTime = 0,
 		mana = 45,
-		expect = { heal = { perCast = "48", ratio = "x1.1" } },
+		expect = { heal = { perCast = "48", perSecond = "32.0", ratio = "x1.1" } },
 		locales = {
 			enUS = "Draws on the soul of the party member to shield them, absorbing 48 damage.  Lasts 30 sec.  While the shield holds, spellcasting will not be interrupted by damage.  Once shielded, the target cannot be shielded again for 15 sec.",
 			frFR = "Puise dans l\226\128\153\195\162me du membre du groupe pour le prot\195\169ger et absorbe 48\194\160points de d\195\169g\195\162ts. Dure 30 sec. Tant que le bouclier est actif, les sorts ne sont pas interrompus par les d\195\169g\195\162ts subis. Apr\195\168s usage, la cible ne peut plus profiter de cette protection pendant 15 sec.",
@@ -66,7 +67,7 @@ return {
 		url = "https://www.wowhead.com/forever/spell=6229/shadow-ward",
 		castTime = 0,
 		mana = 135,
-		expect = { heal = { perCast = "290", ratio = "x2.1" } },
+		expect = { heal = { perCast = "290", perSecond = "193.3", ratio = "x2.1" } },
 		locales = {
 			enUS = "Absorbs 290 shadow damage.  Lasts 30 sec.",
 			frFR = "Absorbe 290\194\160points de d\195\169g\195\162ts d'Ombre. Dure 30 sec.",

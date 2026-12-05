@@ -7,7 +7,7 @@ See at a glance how much each spell is worth. Mana Insight adds extra lines to s
 ## Features
 
 - **Per cast:** total healing or damage of one cast (direct plus over time).
-- **Per second:** direct amount divided by cast time, plus the periodic part (HoT/DoT) per second.
+- **Per second:** direct amount divided by cast time, plus the periodic part (HoT/DoT) per second. Instant spells divide by the global cooldown instead: 1.5 sec, or 1 sec for energy abilities.
 - **Per mana:** total amount divided by mana cost, shown as a ratio (e.g. `x2.5`).
 - **Healing and damage:** both are supported, each with its own colour. Damage absorbs (Power Word: Shield, Shadow Ward...) count as healing.
 - **Weapon damage:** abilities that deal a percentage of weapon damage, or add it to a flat amount, use your actual main-hand, off-hand or dual-wield damage.

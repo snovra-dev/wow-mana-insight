@@ -18,7 +18,7 @@ local current
 C_Spell = {
 	GetSpellDescription = function() return current.description end,
 	GetSpellInfo = function() return { castTime = current.castTime } end,
-	GetSpellPowerCost = function() return { { type = 0, cost = current.mana } } end,
+	GetSpellPowerCost = function() return { { type = current.powerType or 0, cost = current.mana } } end,
 }
 SlashCmdList = {}
 
@@ -141,6 +141,20 @@ current = { description = "|cff00ff00Utiliser :|r Rend 294 points de vie en 21 s
 Expect("Utiliser : recipe shows nothing", ns.ComputeStats(15863, nil, { heal = true, damage = true }) == nil)
 local food = ns.ParseDescription(carrion:gsub("^Use: ", ""))
 Expect("gain 3 Stamina is not healing", food.heal.hotTotal == 294)
+
+-- Instant spells: per second divides by the global cooldown (1.5 s, 1 s with energy).
+print("Global cooldown")
+local function PerSecond(stats)
+	local s = stats and stats.damage
+	return s and string.format("%.1f", (s.directPerSecond or 0) + (s.hotPerSecond or 0))
+end
+local eviscerate = "Finishing move that causes damage per combo point:\n1 point: 6-10 damage\n2 points: 12-16 damage\n3 points: 18-22 damage\n4 points: 24-28 damage\n5 points: 30-34 damage"
+current = { description = eviscerate, castTime = 0, mana = 35, powerType = 3 }
+Expect("energy instant uses 1 s", PerSecond(ns.ComputeStats(2098, nil, { damage = true })) == "32.0")
+current = { description = "Blasts the enemy for 30 Fire damage.", castTime = 0, mana = 40 }
+Expect("mana instant uses 1.5 s", PerSecond(ns.ComputeStats(1, nil, { damage = true })) == "20.0")
+current = { description = "Blasts the enemy for 30 Fire damage.", castTime = 1000, mana = 40 }
+Expect("1 s cast still holds the 1.5 s cooldown", PerSecond(ns.ComputeStats(1, nil, { damage = true })) == "20.0")
 
 print(string.format("\n%d passed, %d failed, %d pending (unsupported locales)", passed, failed, pending))
 for locale in pairs(newlyPassing) do

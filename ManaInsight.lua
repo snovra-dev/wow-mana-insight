@@ -1,6 +1,7 @@
 -- Mana Insight
 -- Adds to spell tooltips and to the spellbook, for healing spells and for damage spells:
---   * per second of the direct part (direct amount / cast time, when the spell has a cast time)
+--   * per second of the direct part (direct amount / cast time, or / global cooldown for an
+--     instant spell: 1.5 s, 1 s for energy abilities)
 --   * per second of the periodic part (amount over time / duration)
 --   * per mana ((direct + over time) / mana cost), shown as "x2.5"
 --   * per cast (direct + over time), spellbook only
@@ -59,6 +60,7 @@ if GetLocale and GetLocale() == "frFR" then
 end
 
 local MANA = (Enum and Enum.PowerType and Enum.PowerType.Mana) or 0
+local ENERGY = (Enum and Enum.PowerType and Enum.PowerType.Energy) or 3
 
 local function IsSecret(value)
 	return issecretvalue ~= nil and issecretvalue(value)
@@ -474,7 +476,8 @@ local function GetCastSeconds(spellID)
 	return castTime / 1000
 end
 
-local function GetManaCost(spellID)
+-- Cost of the spell in the given power type, 0 when it costs none.
+local function GetPowerCost(spellID, powerType)
 	local costs
 	if C_Spell and C_Spell.GetSpellPowerCost then
 		costs = C_Spell.GetSpellPowerCost(spellID)
@@ -484,11 +487,22 @@ local function GetManaCost(spellID)
 	if type(costs) ~= "table" then return 0 end
 	for i = 1, #costs do
 		local entry = costs[i]
-		if entry.type == MANA and type(entry.cost) == "number" and entry.cost > 0 then
+		if entry.type == powerType and type(entry.cost) == "number" and entry.cost > 0 then
 			return entry.cost
 		end
 	end
 	return 0
+end
+
+local function GetManaCost(spellID)
+	return GetPowerCost(spellID, MANA)
+end
+
+-- A spell holds the global cooldown for at least this long, so a cast never takes less: 1 s for
+-- energy abilities (rogues, cat form), 1.5 s for the others. Instant spells divide by it.
+local function GetCastOrCooldownSeconds(spellID)
+	local gcd = GetPowerCost(spellID, ENERGY) > 0 and 1 or 1.5
+	return math.max(GetCastSeconds(spellID), gcd)
 end
 
 -- Profession recipes (trainer, profession window) are spells whose description is the crafted
@@ -533,7 +547,7 @@ local function ComputeStats(spellID, data, wanted)
 		local ok, err = pcall(ApplyWeapon, totals, totals.weapon)
 		if not ok then Debug(err) end
 	end
-	local castSeconds, mana = GetCastSeconds(spellID), GetManaCost(spellID)
+	local castSeconds, mana = GetCastOrCooldownSeconds(spellID), GetManaCost(spellID)
 
 	local result
 	for _, kind in ipairs(KINDS) do
@@ -854,7 +868,8 @@ local function BuildReport(spellID, data)
 
 	Add("Mana Insight %s, %s", tostring(version), GetLocale and GetLocale() or "?")
 	Add("Spell: %s (spell=%d)", tostring(name), spellID)
-	Add("Cast time: %.2f s, mana: %d", GetCastSeconds(spellID), GetManaCost(spellID))
+	Add("Cast time: %.2f s (per second uses %.2f s), mana: %d", GetCastSeconds(spellID),
+		GetCastOrCooldownSeconds(spellID), GetManaCost(spellID))
 
 	local description = GetDescription(spellID, data)
 	Add("")

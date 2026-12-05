@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Instant spells now show a per-second value: their direct amount is divided by the global cooldown (1.5 sec, 1 sec for energy abilities). A cast shorter than the global cooldown also uses it.
+
 ## 1.1.6 (2026-12-04)
 
 - A number followed by a stat ("gain 3 Stamina") no longer counts as healing or damage.
