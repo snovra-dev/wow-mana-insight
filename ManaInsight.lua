@@ -133,6 +133,11 @@ local NOT_AMOUNT_BEFORE = {
 	"level of%s*$", "skill of%s*$", "niveau de%s*$", "comp\195\169tence de%s*$", -- "skill level of 75"
 }
 local INTERVAL_BEFORE = { "every%s+$", "toutes les%s+$", "tous les%s+$", "chaque%s+$" }
+-- A tick period with no number: "26 damage each second for 3 sec" is 26 per tick, 1 tick a second.
+local EVERY_SECOND = {
+	"every second", "each second", "per second",
+	"toutes les secondes", "chaque seconde", "par seconde",
+}
 
 local HEAL = {
 	"heal", "health", "restor", "regenerat",
@@ -356,18 +361,21 @@ local function ParseDescription(description)
 			local kind = Classify(before, after, previousKind)
 			if kind then
 				-- A duration in the same sentence, before the next amount, makes it an amount over time.
-				local interval, duration
+				local interval, duration, durationFrom
 				for j = i + 1, #tokens do
 					local follower = tokens[j]
 					if follower.kind == "amount" then break end
 					if text:sub(token.to + 1, follower.from - 1):find("%.%s+%u") then break end
 					if follower.kind == "interval" then
 						interval = interval or follower.value
-					elseif follower.kind == "time" then
-						duration = duration or follower.value
+					elseif follower.kind == "time" and not duration then
+						duration, durationFrom = follower.value, follower.from
 					end
 				end
 				if interval and interval <= 0 then interval = nil end
+				-- "each second" between the amount and the duration (or right after the amount).
+				local between = durationFrom and lower:sub(token.to + 1, durationFrom - 1) or after
+				if not interval and FindAny(between, EVERY_SECOND) then interval = 1 end
 
 				local t = totals[kind]
 				if duration and duration > 0 then

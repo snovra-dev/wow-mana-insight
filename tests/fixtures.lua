@@ -79,4 +79,22 @@ return {
 			zhCN = "吸收290点暗影伤害，持续30秒。",
 		},
 	},
+	{
+		-- Channeled, per tick with no number before the interval: "each second" is 1 sec.
+		-- From Wowhead Classic (26 per tick; Forever shows 25). koKR and zhCN pages refused (403).
+		name = "Arcane Missiles (Rank 1) - channeled damage, each second for 3 sec",
+		spellID = 5143,
+		url = "https://www.wowhead.com/classic/spell=5143/arcane-missiles",
+		castTime = 0,
+		mana = 85,
+		expect = { damage = { perCast = "78", perSecond = "26.0", ratio = "x0.92" } },
+		locales = {
+			enUS = "Launches Arcane Missiles at the enemy, causing 26 Arcane damage each second for 3 sec.",
+			frFR = "Lance des projectiles des arcanes sur l'ennemi et inflige 26 points de d\195\169g\195\162ts des Arcanes toutes les secondes pendant 3 sec.",
+			esES = "Lanza misiles Arcanos contra el enemigo y le causa 26 p. de daño Arcano cada segundo durante 3 s.",
+			deDE = "Schleudert arkane Geschosse auf den Feind und verursacht 3 Sek. lang pro Sekunde 26 Punkt(e) Arkanschaden.",
+			ptBR = "Dispara Mísseis Arcanos contra o inimigo, causando 26 de dano Arcano a cada segundo por 3 s.",
+			ruRU = "Атака противника чародейскими снарядами, наносящими 26 ед. урона от тайной магии раз в секунду в течение 3 сек.",
+		},
+	},
 }
