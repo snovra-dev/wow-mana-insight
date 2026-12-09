@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.8 (2026-12-09)
 
 - "26 damage each second for 3 sec" (Arcane Missiles) now counts 26 per second, 78 in all, instead of 26 spread over 3 sec. Also "every second", "toutes les secondes", "chaque seconde"...
 
