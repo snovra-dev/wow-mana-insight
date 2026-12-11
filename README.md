@@ -32,7 +32,7 @@ toggled. `/mins help` lists the commands and the current state.
 
 ## Notes
 
-- The game has no API for heal or damage amounts, so values are read from the spell description text. Figures are estimates, and unusual wordings may not be recognised.
+- The game has no API for heal or damage amounts, so values are read from the spell description text. A number counts only when the text says what it is: a verb before it ("Heals the target for 45", "inflige 26") or a noun behind it ("26 Arcane damage", "50 points de vie"). Buff values such as "Health by 560" are left out. Drains ("Transfers 10 health… from the target to the caster") count as both damage and healing. Figures are estimates, and unusual wordings may not be recognised.
 - Weapon damage uses the average swing from your character sheet. Normalized weapon speed and the off-hand penalty are not modelled.
 - Spells that cost energy or rage show per-cast and per-second values only, because the ratio is per mana.
 

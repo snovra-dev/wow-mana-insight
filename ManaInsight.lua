@@ -139,16 +139,42 @@ local EVERY_SECOND = {
 	"toutes les secondes", "chaque seconde", "par seconde",
 }
 
-local HEAL = {
-	"heal", "health", "restor", "regenerat",
-	-- %f[%a] keeps "rend" from matching inside "apprend", "prend"...
-	"soign", "points de vie", "%f[%a]rend%f[%A]", "%f[%a]rendant", "restaur", "r\195\169g\195\169n",
+-- An amount counts only when the text says explicitly what it is. Two kinds of markers do:
+--   * a verb before it, in the same sentence: "Heals the target for 45", "inflige 26",
+--     "absorbing 48 damage", "Transfers 10 health" (a drain is both damage and healing);
+--   * a noun right behind it: "26 Arcane damage", "180 to 194 healing", "rend 50 points de vie".
+-- The verb wins ("Heals the target of 45 damage" is a heal); the nearest verb wins over earlier
+-- ones. A number with no marker is not an amount ("and Health by 560", "the first 4 enemies"),
+-- except "and another 91 over 21 sec", which continues the previous amount.
+-- %f frontiers keep "heal" out of "health" and "rend" out of "apprend", "prend"...
+local HEAL_VERB = {
+	"%f[%a]heal%f[%A]", "%f[%a]heals%f[%A]", "%f[%a]healing%f[%A]", "%f[%a]healed%f[%A]",
+	"%f[%a]restor", "%f[%a]regenerat",
+	"%f[%a]soign", "%f[%a]rend%f[%A]", "%f[%a]rendant", "%f[%a]restaur", "r\195\169g\195\169n",
+	-- A damage absorb (Power Word: Shield, Shadow Ward...) counts as healing: it saves that much health.
+	"%f[%a]absorb", -- also the French "absorbe"
 }
-local DAMAGE = { "damage", "d\195\169g\195\162t" }
-local HEALTH_AFTER = { "health", "points de vie" }
--- A damage absorb (Power Word: Shield, Shadow Ward...) counts as healing: it saves that much health.
-local ABSORB = { "absorb" } -- also matches the French "absorbe"
-local OTHER = { "mana", "rage", "energy", "\195\169nergie" }
+local DAMAGE_VERB = {
+	"%f[%a]caus", "%f[%a]inflict", "%f[%a]inflig", "%f[%a]deal", "%f[%a]doing%f[%A]", "%f[%a]bleed",
+	"%f[%a]perd", "%f[%a]los[et]", -- "perd 15 points de vie", "loses 15 health"
+}
+-- Verbs that take health from the target and give it to the caster: both damage and healing.
+local DRAIN_VERB = {
+	"%f[%a]transf", "%f[%a]drain", "%f[%a]steals?%f[%A]", "%f[%a]vole%f[%A]", -- "Transfers 10 health ... from the target"
+}
+-- Verbs that make the amount neither: a modifier, a conversion, damage the caster takes.
+local NEITHER_VERB = {
+	"%f[%a]increas", "%f[%a]augment", "%f[%a]reduc", "r\195\169dui", "%f[%a]bonus",
+	"%f[%a]conver", "%f[%a]il subit", "%f[%a]elle subit",
+}
+local HEAL_NOUN = { "%f[%a]healing%f[%A]", "%f[%a]health%f[%A]", "points? de vie", "%f[%a]soins?%f[%A]" }
+local DAMAGE_NOUN = { "damage", "d\195\169g\195\162t" }
+local SELF_AFTER = { "to himself", "to herself", "to yourself", "to themselves" }
+local CONTINUE = {
+	"%f[%a]another%f[%A]", "%f[%a]additional", "%f[%a]then%f[%A]", "%f[%a]puis%f[%A]", "suppl\195\169mentaire",
+}
+-- "every 1 sec. Lasts 15 sec.": a duration given in its own sentence.
+local LASTS_BEFORE = { "lasts%s+$", "dure%s+$" }
 -- Number followed by a resource or a stat: "gain 3 Stamina", "+10 Intelligence" is not an amount.
 local RESOURCE_AFTER = {
 	"mana", "rage", "energy", "\195\169nergie", "armor", "armure",
@@ -239,27 +265,37 @@ local function Tokenize(text, lower)
 	return tokens
 end
 
--- What an amount is: "heal" (absorbs included), "damage", or nil (resource, modifier...).
--- `before` is the text since the previous amount, `after` the text right behind this one.
-local function Classify(before, after, previousKind)
-	if FindAny(before, MODIFIER) or FindAny(after, RESOURCE_AFTER) then return nil end
-	if FindAny(after, HEALTH_AFTER) then return "heal" end
-
-	local heal, damage, other = LastMatch(before, HEAL), LastMatch(before, DAMAGE), LastMatch(before, OTHER)
-	local absorb = LastMatch(before, ABSORB)
-	local nearest = math.max(heal, damage, other, absorb)
-	if nearest > 0 then
-		-- "absorbing 48 damage": the absorb verb is nearer than any damage word before the amount.
-		if nearest == absorb then return "heal" end
-		if nearest == damage then return "damage" end
-		if nearest == heal then return "heal" end
-		return nil
+-- Position of the first match of any pattern, nil when none matches.
+local function FirstMatch(text, patterns)
+	local best
+	for i = 1, #patterns do
+		local from = text:find(patterns[i])
+		if from and (not best or from < best) then best = from end
 	end
-	if FindAny(after, DAMAGE) then return "damage" end
-	if FindAny(after, ABSORB) then return "heal" end
-	if FindAny(after, OTHER) then return nil end
-	if FindAny(after, HEAL) then return "heal" end
-	return previousKind -- "... and another 98 over 21 sec"
+	return best
+end
+
+-- What an amount is: "heal" (absorbs included), "damage", "drain" (both), or nil (see the markers above).
+-- `before` is the text since the previous amount in the same sentence, `after` the text right
+-- behind this one, up to the next number or the end of the clause.
+local function Classify(before, after, previousKind)
+	if FindAny(after:sub(1, 20), RESOURCE_AFTER) or FindAny(after, SELF_AFTER) then return nil end
+
+	local heal, damage, neither = LastMatch(before, HEAL_VERB), LastMatch(before, DAMAGE_VERB), LastMatch(before, NEITHER_VERB)
+	local drain = LastMatch(before, DRAIN_VERB)
+	local nearest = math.max(heal, damage, neither, drain)
+	if nearest > 0 then
+		if nearest == neither then return nil end
+		if nearest == drain then return "drain" end
+		return nearest == heal and "heal" or "damage"
+	end
+
+	local healNoun, damageNoun = FirstMatch(after, HEAL_NOUN), FirstMatch(after, DAMAGE_NOUN)
+	if healNoun and (not damageNoun or healNoun < damageNoun) then return "heal" end
+	if damageNoun then return "damage" end
+
+	if previousKind and FindAny(before, CONTINUE) then return previousKind end
+	return nil
 end
 
 local function NewTotals()
@@ -355,8 +391,9 @@ local function ParseDescription(description)
 			local nextToken = tokens[i + 1]
 			-- The intro of a combo-point table ("damage is increased by attack power:") is not a modifier of its rows.
 			local before = lower:sub(previousEnd + 1, token.from - 1):match("[^\1]*$")
-			local after = lower:sub(token.to + 1, math.min(token.to + 30, nextToken and nextToken.from - 1 or #lower))
-			after = after:match("^[^%.]*")
+			before = before:match("^.*%.%s(.*)$") or before -- same sentence only
+			local after = lower:sub(token.to + 1, math.min(token.to + 48, nextToken and nextToken.from - 1 or #lower))
+			after = after:match("^[^%.,;]*") -- same clause only
 
 			local kind = Classify(before, after, previousKind)
 			if kind then
@@ -376,17 +413,32 @@ local function ParseDescription(description)
 				-- "each second" between the amount and the duration (or right after the amount).
 				local between = durationFrom and lower:sub(token.to + 1, durationFrom - 1) or after
 				if not interval and FindAny(between, EVERY_SECOND) then interval = 1 end
+				-- "86 damage every 1 sec. Lasts 15 sec.": the duration has its own sentence.
+				if interval and not duration then
+					for j = i + 1, #tokens do
+						local follower = tokens[j]
+						if follower.kind == "amount" then break end
+						if follower.kind == "time"
+							and FindAny(lower:sub(math.max(1, follower.from - 12), follower.from - 1), LASTS_BEFORE) then
+							duration = follower.value
+							break
+						end
+					end
+				end
 
-				local t = totals[kind]
-				if duration and duration > 0 then
-					-- "94 every 2 seconds for 10 sec" is a per-tick amount.
-					local total = interval and token.value * duration / interval or token.value
-					t.hotTotal = t.hotTotal + total
-					t.hotPerSecond = t.hotPerSecond + total / duration
-				elseif interval then
-					t.hotPerSecond = t.hotPerSecond + token.value / interval -- unknown duration: no total
-				else
-					t.direct = t.direct + token.value
+				local targets = kind == "drain" and KINDS or { kind } -- a drain counts on both sides
+				for k = 1, #targets do
+					local t = totals[targets[k]]
+					if duration and duration > 0 then
+						-- "94 every 2 seconds for 10 sec" is a per-tick amount.
+						local total = interval and token.value * duration / interval or token.value
+						t.hotTotal = t.hotTotal + total
+						t.hotPerSecond = t.hotPerSecond + total / duration
+					elseif interval then
+						t.hotPerSecond = t.hotPerSecond + token.value / interval -- unknown duration: no total
+					else
+						t.direct = t.direct + token.value
+					end
 				end
 			end
 

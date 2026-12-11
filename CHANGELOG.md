@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Amounts count only when the text marks them as healing or damage, instead of being guessed from nearby words. Fixes:
+  - Bear Form no longer shows "Health by 560" as healing.
+  - Mind Flay shows its damage ("Shadow energy" was read as a resource).
+  - Drain Life counts as both damage and healing (it takes health from the target and gives it to the caster), for its whole duration ("Lasts 5 sec.").
+  - Hellfire no longer counts the damage the caster takes, and uses its duration.
+  - Holy Shock shows both its damage and its healing.
+  - French Rend ("perd 15 points de vie") counts as damage, not healing.
+- About 45 more spells in the parser tests (English and French), including buffs that must show nothing.
+
 ## 1.1.8 (2026-12-09)
 
 - "26 damage each second for 3 sec" (Arcane Missiles) now counts 26 per second, 78 in all, instead of 26 spread over 3 sec. Also "every second", "toutes les secondes", "chaque seconde"...
