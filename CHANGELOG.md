@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.9 (2026-12-11)
 
 - Amounts count only when the text marks them as healing or damage, instead of being guessed from nearby words. Fixes:
   - Bear Form no longer shows "Health by 560" as healing.
